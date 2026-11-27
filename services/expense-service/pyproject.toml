@@ -1,0 +1,6 @@
+[project]
+name = "expense-service"
+version = "1.0.0"
+description = "Expense & invoice tracker exposed as MCP tools via Graftcode Gateway"
+requires-python = ">=3.8"
+dependencies = []

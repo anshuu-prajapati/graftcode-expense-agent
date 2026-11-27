@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "expense-service": {
+      "url": "http://localhost:80/mcp"
+    }
+  }
+}

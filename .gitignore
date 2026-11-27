@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# local data
+*.db
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# AI-agent folders (never commit)
+.ai/
+.claude/
+.gemini/
+.codex/
+
+# local db folder
+data/*
+!data/.gitkeep

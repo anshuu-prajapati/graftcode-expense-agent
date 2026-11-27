@@ -1,0 +1,10 @@
+services:
+  expense-gateway:
+    build: .
+    env_file: .env                     # provides GC_PROJECT_KEY
+    environment:
+      EXPENSE_DB_PATH: /data/expenses.db
+    ports:
+      - "80:80"                        # MCP at http://localhost/mcp, Vision UI at http://localhost/GV
+    volumes:
+      - ./data:/data                   # SQLite lives in ./data/expenses.db (git-ignored)

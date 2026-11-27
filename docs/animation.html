@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Expense Agent – Graftcode MCP</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root { --bg:#070b18; --ink:#e8ecff; --mute:#8b93b8; --teal:#2dd4bf; --violet:#a78bfa; --amber:#fbbf24; --rose:#fb7185; }
+  html,body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--ink); font-family:Inter,sans-serif; }
+  canvas { position:absolute; inset:0; }
+  .layer { position:absolute; inset:0; pointer-events:none; opacity:0; }
+  .center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  h1 { font-size:96px; font-weight:800; margin:0; letter-spacing:-2px; }
+  h2 { font-size:60px; font-weight:800; margin:0 0 18px; letter-spacing:-1px; }
+  .sub { font-size:34px; color:var(--mute); margin-top:18px; }
+  .tag { font-size:30px; color:var(--teal); font-weight:600; margin-top:30px; }
+  .grad { background:linear-gradient(90deg,var(--teal),var(--violet)); -webkit-background-clip:text; color:transparent; }
+  .kicker { position:absolute; top:70px; left:110px; font-size:26px; letter-spacing:6px; text-transform:uppercase; color:var(--teal); font-weight:600; }
+  .title-tl { position:absolute; top:112px; left:110px; font-size:58px; font-weight:800; max-width:1300px; }
+  .panel { position:absolute; background:rgba(13,19,40,.86); border:1px solid rgba(139,147,184,.25); border-radius:18px; box-shadow:0 30px 80px rgba(0,0,0,.5); }
+  pre, .mono { font-family:'JetBrains Mono',monospace; }
+  .code { width:860px; padding:34px 40px; font-size:25px; line-height:1.55; white-space:pre; margin:0; }
+  .kw { color:var(--violet); } .fn { color:var(--teal); } .ty { color:var(--amber); } .cm { color:#6b7399; } .st { color:#86efac; }
+  .bullets { position:absolute; left:110px; bottom:120px; font-size:34px; line-height:1.9; }
+  .bullets b { color:var(--teal); }
+  .cmd { position:absolute; left:44%; top:220px; transform:translateX(-50%); padding:22px 40px; font-size:38px; color:var(--teal); }
+  .term { right:90px; top:110px; width:1000px; height:860px; padding:0; overflow:hidden; }
+  .term .bar { height:46px; background:rgba(255,255,255,.05); display:flex; align-items:center; gap:10px; padding:0 18px; }
+  .term .dot { width:14px; height:14px; border-radius:50%; }
+  .term .body { padding:22px 28px; font-size:21px; line-height:1.5; white-space:pre-wrap; }
+  .you { color:var(--amber); } .call { color:var(--teal); } .ans { color:var(--ink); } .dim { color:var(--mute); }
+  .caption { position:absolute; left:110px; bottom:90px; width:700px; font-size:34px; line-height:1.4; }
+  .steps { position:absolute; left:110px; top:270px; display:flex; flex-direction:column; gap:26px; }
+  .step { position:relative; padding:24px 34px; font-size:32px; width:900px; display:flex; gap:26px; align-items:center; }
+  .num { width:56px; height:56px; border-radius:50%; background:var(--teal); color:#04121a; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:30px; flex:none; }
+  .shield { position:absolute; right:150px; top:470px; width:560px; font-size:30px; line-height:1.6; padding:34px 40px; }
+  .x { color:var(--rose); font-weight:800; }
+  .watermark { position:absolute; right:40px; bottom:28px; font-size:22px; color:var(--mute); opacity:.8; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+
+<!-- S1 title -->
+<div class="layer center" id="s1" style="padding-top:330px;box-sizing:border-box">
+  <div class="kicker" style="position:static;margin-bottom:26px">Track 1 · AI agent + backend</div>
+  <h1><span class="grad">Expense Agent</span></h1>
+  <div class="sub">An AI finance assistant that calls a Python backend directly</div>
+  <div class="tag">Backend methods → MCP tools, via Graftcode Gateway</div>
+</div>
+
+<!-- S2 problem -->
+<div class="layer" id="s2">
+  <div class="kicker">The usual way</div>
+  <div class="title-tl">Connecting an agent to a backend means <span style="color:var(--rose)">glue code</span></div>
+  <div class="bullets" id="s2b" style="opacity:0">Every backend change → update routes, specs, schemas and wrappers. <span class="x">✕</span></div>
+</div>
+
+<!-- S3 backend -->
+<div class="layer" id="s3">
+  <div class="kicker">Step 1 · The backend</div>
+  <div class="panel" style="left:110px;top:190px"><pre class="code"><span class="kw">class</span> <span class="ty">ExpenseService</span>:
+
+    <span class="fn">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">add_expense</span>(vendor: <span class="ty">str</span>, amount: <span class="ty">float</span>,
+                    category: <span class="ty">str</span> = <span class="st">"other"</span>, ...) -> <span class="ty">str</span>:
+        <span class="st">"""Record a new expense or vendor invoice."""</span>
+
+    <span class="fn">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">monthly_summary</span>(month: <span class="ty">str</span> = <span class="st">""</span>) -> <span class="ty">str</span>:
+        <span class="st">"""Totals by category and top vendors."""</span>
+
+    <span class="fn">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">flag_anomalies</span>(z_threshold: <span class="ty">float</span> = <span class="ty">2.0</span>) -> <span class="ty">str</span>:
+        <span class="st">"""Duplicate invoices and outlier amounts."""</span>
+
+    <span class="cm"># + list_expenses, mark_paid, delete_expense, list_categories</span>
+    <span class="cm"># no MCP annotations · no routes · no tool schemas</span></pre></div>
+</div>
+
+<!-- S4 gateway -->
+<div class="layer" id="s4">
+  <div class="kicker">Step 2 · Graftcode Gateway</div>
+  <div class="panel cmd mono">$ gg --modules ./expense-service/</div>
+  <div class="bullets">
+    <div>public static methods → <b>MCP tools</b></div>
+    <div>type hints → <b>input schemas</b></div>
+    <div>docstrings → <b>tool descriptions</b></div>
+  </div>
+</div>
+
+<!-- S5 architecture -->
+<div class="layer" id="s5">
+  <div class="kicker">Step 3 · The agent</div>
+  <div class="title-tl" style="font-size:50px">Tools discovered at runtime over MCP</div>
+  <div class="bullets mono" style="font-size:28px;line-height:1.8">
+    <div><b>POST /mcp</b> initialize</div>
+    <div><b>POST /mcp</b> tools/list &nbsp;<span class="dim">→ 7 tools</span></div>
+    <div><b>POST /mcp</b> tools/call &nbsp;<span class="dim">→ ExpenseService.method()</span></div>
+  </div>
+</div>
+
+<!-- S6 demo -->
+<div class="layer" id="s6">
+  <div class="kicker">Live run · real output</div>
+  <div class="caption" id="s6cap"></div>
+  <div class="panel term">
+    <div class="bar"><span class="dot" style="background:#fb7185"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span><span class="mono dim" style="margin-left:14px;font-size:18px">python agent/agent.py · groq / openai/gpt-oss-120b</span></div>
+    <div class="body mono" id="termbody"></div>
+  </div>
+</div>
+
+<!-- S7 setup + security -->
+<div class="layer" id="s7">
+  <div class="kicker">Run it yourself</div>
+  <div class="steps">
+    <div class="panel step mono"><span class="num">1</span>cp .env.example .env</div>
+    <div class="panel step mono"><span class="num">2</span>docker compose up --build</div>
+    <div class="panel step mono"><span class="num">3</span>python agent/agent.py</div>
+  </div>
+  <div class="panel shield">
+    <div style="font-size:36px;font-weight:800;margin-bottom:10px">🔒 Keys stay local</div>
+    <div>Project &amp; API keys only in <span class="mono" style="color:var(--teal)">.env</span></div>
+    <div><span class="mono" style="color:var(--teal)">.env</span> is git-ignored</div>
+    <div>No keys in code or history</div>
+  </div>
+</div>
+
+<!-- S8 outro -->
+<div class="layer center" id="s8" style="padding-top:330px;box-sizing:border-box">
+  <h2>No hand-written API.<br>No tool wrappers.</h2>
+  <div class="sub">Just your backend — as MCP tools.</div>
+  <div class="tag" style="font-size:44px">#BuildWithGraftCode</div>
+</div>
+
+<div class="watermark">Expense Agent · Graftcode MCP</div>
+
+<script>
+// ---------------------------------------------------------------- timeline
+const SCENES = { s1:[0,12], s2:[12,30], s3:[30,50], s4:[50,72], s5:[72,92], s6:[92,132], s7:[132,146], s8:[146,156] };
+const DURATION = 156;
+const METHODS = ["add_expense","list_expenses","mark_paid","delete_expense","monthly_summary","flag_anomalies","list_categories"];
+
+const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const smooth = x => { x = clamp(x); return x*x*(3-2*x); };
+const lerp = (a,b,t)=>a+(b-a)*t;
+function win(t, [s,e], f=0.8){ return smooth((t-s)/f) * smooth((e-t)/f); }
+function rng(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
+
+// ---------------------------------------------------------------- three.js
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(1920,1080,false);
+renderer.setClearColor(0x070b18);
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x070b18, 30, 90);
+const camera = new THREE.PerspectiveCamera(45, 1920/1080, 0.1, 200);
+scene.add(new THREE.AmbientLight(0x8090ff, 0.55));
+const key = new THREE.PointLight(0xffffff, 1.2, 200); key.position.set(10,15,20); scene.add(key);
+const rim = new THREE.PointLight(0x2dd4bf, 1.4, 120); rim.position.set(-15,-5,10); scene.add(rim);
+
+const TEAL=0x2dd4bf, VIOLET=0xa78bfa, AMBER=0xfbbf24, ROSE=0xfb7185;
+
+function label(text, color='#e8ecff', size=46, w=640, h=110){
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const g=cv.getContext('2d'); g.font=`600 ${size}px "JetBrains Mono", monospace`;
+  g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,h/2);
+  const tex=new THREE.CanvasTexture(cv); tex.anisotropy=4;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false}));
+  sp.scale.set(w/110, h/110, 1); return sp;
+}
+function plane(text,color,size,w,h,pw,ph){
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+  const g=cv.getContext('2d'); g.font=`600 ${size}px "JetBrains Mono", monospace`;
+  g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,w/2,h/2);
+  const tex=new THREE.CanvasTexture(cv); tex.anisotropy=4;
+  return new THREE.Mesh(new THREE.PlaneGeometry(pw,ph), new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+}
+const mat = (c, e=0.25)=> new THREE.MeshStandardMaterial({color:c, emissive:c, emissiveIntensity:e, metalness:.3, roughness:.35, transparent:true});
+
+// starfield
+const stars = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({color:0x5560a0, size:.12}));
+{ const r=rng(7), p=[]; for(let i=0;i<1500;i++){ p.push((r()-.5)*140,(r()-.5)*90,-r()*80-5); } stars.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p,3)); }
+scene.add(stars);
+
+// central core (title / outro)
+const core = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6,1), mat(VIOLET,.35)); core.material.wireframe=true; scene.add(core);
+const coreInner = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,0), mat(TEAL,.6)); scene.add(coreInner);
+
+// method cubes + tool spheres
+const cubes = METHODS.map((m,i)=>{ const g=new THREE.Group();
+  const c=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.3,1.3), mat(AMBER,.35)); g.add(c);
+  const s=new THREE.Mesh(new THREE.SphereGeometry(.85,32,16), mat(TEAL,.55)); g.add(s);
+  const l=label(m, '#e8ecff', 40); l.position.y=-1.35; g.add(l);
+  g.userData={cube:c, sphere:s, label:l}; scene.add(g); return g; });
+
+// glue-code slabs (problem)
+const GLUE=["REST routes","OpenAPI spec","Tool JSON schemas","Wrapper functions","Glue code"];
+const slabs = GLUE.map((t,i)=>{ const g=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.BoxGeometry(7,1.1,2.4), mat(i%2?0x3b4370:0x4b3a78,.2)); g.add(b);
+  const l=plane(t,'#ffd5dc',56,900,140,6.8,1.06); l.position.z=1.21; g.add(l);
+  scene.add(g); return g; });
+
+// gateway ring
+const gate = new THREE.Group();
+const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2,.32,24,96), mat(TEAL,.7)); gate.add(ring);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.9,.06,8,96), mat(VIOLET,.8)); gate.add(ring2);
+const gateLbl = label('Graftcode Gateway', '#2dd4bf', 46, 760); gateLbl.position.y=-4.9; gate.add(gateLbl);
+scene.add(gate);
+
+// architecture nodes
+const agentNode = new THREE.Group();
+agentNode.add(new THREE.Mesh(new THREE.SphereGeometry(1.7,40,20), mat(VIOLET,.45)));
+{ const l=label('AI agent','#e8ecff',46); l.position.y=-2.6; agentNode.add(l); }
+const llmNode = new THREE.Group();
+llmNode.add(new THREE.Mesh(new THREE.OctahedronGeometry(1.2,0), mat(ROSE,.45)));
+{ const l=label('LLM (Groq / Claude)','#e8ecff',40,760); l.position.set(4.6,0,0); llmNode.add(l); }
+const dbNode = new THREE.Group();
+{ const m=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,2.4,40), mat(AMBER,.35)); dbNode.add(m);
+  const l=label('ExpenseService + SQLite','#e8ecff',40,860); l.position.y=-2.4; dbNode.add(l); }
+scene.add(agentNode, llmNode, dbNode);
+
+function tube(a,b,color){ const path=new THREE.LineCurve3(a,b);
+  const m=new THREE.Mesh(new THREE.TubeGeometry(path,20,.07,8,false), mat(color,.8)); scene.add(m); return {mesh:m, path}; }
+const P_AGENT=new THREE.Vector3(-11,-2.5,0), P_GATE=new THREE.Vector3(0,-2.5,0), P_DB=new THREE.Vector3(11,-2.5,0), P_LLM=new THREE.Vector3(-11,4.2,0);
+const t1=tube(P_AGENT.clone().add(new THREE.Vector3(1.8,0,0)), P_GATE.clone().add(new THREE.Vector3(-3.3,0,0)), TEAL);
+const t2=tube(P_GATE.clone().add(new THREE.Vector3(3.3,0,0)), P_DB.clone().add(new THREE.Vector3(-1.6,0,0)), AMBER);
+const t3=tube(P_AGENT.clone().add(new THREE.Vector3(0,1.8,0)), P_LLM.clone().add(new THREE.Vector3(0,-1.3,0)), ROSE);
+const packets=[0,1,2,3].map(i=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.32,16,8), mat(0xffffff,1)); scene.add(m); return m; });
+
+// shield (security)
+const shield = new THREE.Mesh(new THREE.OctahedronGeometry(2.4,0), mat(TEAL,.5)); shield.material.wireframe=true; scene.add(shield);
+
+function setOpacity(obj, o){ obj.visible = o>0.001; obj.traverse(n=>{ if(n.material){ n.material.opacity=o; } }); }
+
+// ---------------------------------------------------------------- terminal (real transcript)
+const TERM = [
+  {at:94,  html:'<span class="you">you&gt; Give me this month\'s expense summary</span>'},
+  {at:96,  html:'<span class="call">  -&gt; monthly_summary({\'month\': \'2026-11\'})</span>', pulse:'call'},
+  {at:98,  html:'<span class="ans">Total expenses: 13 · Total $4,969.30 · Unpaid $4,969.30\nTop vendors: Marriott $2,140.00 · Upwork $1,200.00 · AWS $824.36</span>'},
+  {at:104, html:'<span class="you">you&gt; Anything suspicious in our expenses?</span>'},
+  {at:106, html:'<span class="call">  -&gt; flag_anomalies({\'z_threshold\': 0})</span>', pulse:'call'},
+  {at:108, html:'<span class="ans">ID 12  Duplicate invoice  INV-7781 from AWS already recorded as ID 1\nID 9   Outlier amount     $2,140.00 at Marriott is 2.2σ above the\n                          travel average (≈ $444.57)</span>'},
+  {at:116, html:'<span class="you">you&gt; Mark the Marriott invoice as paid and tell me\n     what is still unpaid this month</span>'},
+  {at:119, html:'<span class="call">  -&gt; list_expenses({\'vendor\': \'Marriott\'})</span>', pulse:'call'},
+  {at:121, html:'<span class="call">  -&gt; mark_paid({\'expense_id\': 9})</span>', pulse:'call'},
+  {at:123, html:'<span class="call">  -&gt; list_expenses({\'status\': \'unpaid\', \'start_date\': \'2026-11-01\', ...})</span>', pulse:'call'},
+  {at:125, html:'<span class="ans">Unpaid expenses for November 2026: 12 items\n13 Upwork $1,200.00 · 12 AWS $412.18 · 11 Staples $129.99 · ...</span>'},
+];
+const CAPS = [[93,'Ask in plain English.'],[104,'The model picks the backend method itself.'],[116,'Multi-step: three backend calls, chained by the agent.'],[127,'Zero glue code between the LLM and Python.']];
+
+// ---------------------------------------------------------------- render
+function renderAt(t){
+  // DOM layers
+  for (const id in SCENES) document.getElementById(id).style.opacity = win(t, SCENES[id]);
+  document.getElementById('s2b').style.opacity = smooth((t-22)/1);
+  const shown = TERM.filter(l=>t>=l.at);
+  document.getElementById('termbody').innerHTML = shown.map(l=>{
+    const k = clamp((t-l.at)/1.2); // typewriter on the newest line
+    if (k<1 && l===shown[shown.length-1]) { const tmp=document.createElement('div'); tmp.innerHTML=l.html;
+      const txt=tmp.textContent; const n=Math.floor(txt.length*k); const cls=tmp.firstChild.className;
+      return `<span class="${cls}">${txt.slice(0,n).replace(/</g,'&lt;')}</span>`; }
+    return l.html; }).join('\n');
+  const cap = CAPS.filter(c=>t>=c[0]).pop(); document.getElementById('s6cap').textContent = cap?cap[1]:'';
+
+  // camera: gentle drift
+  camera.position.set(Math.sin(t*.07)*2.5, 1.5+Math.sin(t*.11)*.8, 26);
+  camera.lookAt(0,0,0);
+  stars.rotation.y = t*.004;
+
+  // core: title + outro
+  const coreO = Math.max(win(t,SCENES.s1,1.5), win(t,SCENES.s8,1.5));
+  setOpacity(core, coreO*.8); setOpacity(coreInner, coreO);
+  core.rotation.set(t*.3, t*.4, 0); coreInner.rotation.set(-t*.5, t*.2, 0);
+  const coreY = 7.4; core.position.set(0,coreY,-6); coreInner.position.copy(core.position);
+
+  // cubes
+  cubes.forEach((g,i)=>{
+    const {cube,sphere,label:l}=g.userData; let o=0, pos=new THREE.Vector3(), morph=0;
+    const ang = i/METHODS.length*Math.PI*2 + t*.35;
+    if (t<12){ o=win(t,SCENES.s1,1.5); pos.set(Math.cos(ang)*9, coreY-1+Math.sin(ang*2)*1.2, -6+Math.sin(ang)*5); l.visible=false; }
+    else if (t>=30 && t<50){ // appear one by one, grid on the right
+      const appear = smooth((t-(32+i*1.3))/0.8); o=appear*win(t,SCENES.s3);
+      pos.set(6+ (i%2)*6.2, 6.5 - Math.floor(i/2)*3.6 + (i===6?0:0), 0); if(i===6) pos.x=9.1;
+      l.visible=true; }
+    else if (t>=50 && t<72){ // fly through gateway, morph to spheres
+      const st = 52.5 + i*1.6, k = clamp((t-st)/4.5);
+      const lane = (i-3)*1.05;
+      pos.set(lerp(-16, 16, smooth(k)), lane+ -0.4, lerp(0,0,k));
+      if (k>=1){ pos.set(11.5 + (i%2)*5.2, 6.4 - Math.floor(i/2)*3.3, -2); }
+      morph = clamp((pos.x - 0)/1.2); if(k>=1) morph=1;
+      o = win(t,SCENES.s4) * (t<st? smooth((t-(st-1))/1):1);
+      l.visible = k>=1; }
+    else if (t>=146){ o=win(t,SCENES.s8,1.5); morph=1; pos.set(Math.cos(ang)*9, coreY-1+Math.sin(ang*2)*1.2, -6+Math.sin(ang)*5); l.visible=false; }
+    g.position.copy(pos); setOpacity(g, o);
+    cube.visible = o>0 && morph<1; sphere.visible = o>0 && morph>0;
+    cube.scale.setScalar(1-morph*.999); sphere.scale.setScalar(Math.max(.001,morph));
+    cube.rotation.set(t*.8+i, t*.6, 0);
+  });
+
+  // slabs: stack then explode
+  slabs.forEach((g,i)=>{
+    const o = win(t,SCENES.s2);
+    const drop = smooth((t-(13.5+i*1.3))/1.1);
+    const boom = smooth((t-25.5)/2.2);
+    const r=rng(i+3); const dir=new THREE.Vector3(r()-.5, r()-.2, r()).normalize();
+    g.position.set(4, lerp(14, -6+i*1.25, drop), 0).add(dir.multiplyScalar(boom*18));
+    g.rotation.set(boom*(r()-.5)*4, boom*(r()-.5)*4 + Math.sin(t*.5+i)*.08, 0);
+    g.scale.setScalar(1.25); setOpacity(g, o*drop*Math.pow(1-boom,2));
+  });
+
+  // gateway ring
+  const gO = Math.max(win(t,SCENES.s4), win(t,SCENES.s5), win(t,SCENES.s6)*.9);
+  setOpacity(gate, gO); ring.rotation.z=t*.6; ring2.rotation.set(t*.4, t*.3, 0);
+  if (t<72){ gate.position.set(0,-0.6,0); gate.scale.setScalar(1.25); }
+  else { gate.position.copy(P_GATE); gate.scale.setScalar(.62); }
+  gateLbl.position.y = t<72 ? -4.9 : -5.8;
+
+  // architecture (S5 + S6 shifted left/smaller)
+  const aO = Math.max(win(t,SCENES.s5), win(t,SCENES.s6));
+  const arch = [agentNode, llmNode, dbNode, t1.mesh, t2.mesh, t3.mesh];
+  [agentNode,llmNode,dbNode].forEach(n=>n.children[0].rotation.y=t*.4);
+  agentNode.position.copy(P_AGENT); llmNode.position.copy(P_LLM); dbNode.position.copy(P_DB);
+  const shiftK = smooth((t-92)/2);
+  const groupShift = new THREE.Vector3(lerp(0,-9.6,shiftK), lerp(0,-1.2,shiftK), 0), sc = lerp(1,.5,shiftK);
+  [agentNode,llmNode,dbNode,gate,t1.mesh,t2.mesh,t3.mesh].forEach(o=>{ if(t>=72){ o.scale.setScalar((o===gate?.62:1)*sc); } });
+  if (t>=72){
+    agentNode.position.copy(P_AGENT.clone().multiplyScalar(sc).add(groupShift));
+    llmNode.position.copy(P_LLM.clone().multiplyScalar(sc).add(groupShift));
+    dbNode.position.copy(P_DB.clone().multiplyScalar(sc).add(groupShift));
+    gate.position.copy(P_GATE.clone().multiplyScalar(sc).add(groupShift));
+    [t1,t2,t3].forEach(tb=>{ tb.mesh.position.copy(groupShift); });
+  }
+  arch.forEach(o=>setOpacity(o, o===gate?gO:aO));
+
+  // packets: S5 cycles; S6 pulse on tool calls
+  packets.forEach((p,i)=>{
+    let o=0, pos=new THREE.Vector3();
+    const along=(tb,k)=>tb.path.getPoint(clamp(k)).clone().multiplyScalar(t>=72?sc:1).add(t>=72?groupShift:new THREE.Vector3());
+    if (t>=72 && t<92){ const ph=((t*.45)+i*.25)%1; const leg = i%2? [t2]:[t1];
+      pos = i===3 ? along(t3, (t*.5)%1) : along(leg[0], i===2?1-ph:ph); o=win(t,SCENES.s5); }
+    else if (t>=92 && t<132){ const calls = TERM.filter(l=>l.pulse && t>=l.at && t<l.at+2.2);
+      if (calls.length && i<2){ const k=(t-calls[0].at)/1.1; pos = k<1? along(t1,k) : along(t2,k-1); o=1; }
+      else if (i===3){ const q=[94,104,116].find(a=>t>=a && t<a+2.0); if(q!==undefined){ pos=along(t3,(t-q)/2); o=1; } } }
+    p.position.copy(pos); setOpacity(p, o); p.scale.setScalar(t>=92?.7:1);
+  });
+
+  // shield
+  const sO = win(t,SCENES.s7); setOpacity(shield, sO*.9); shield.position.set(9.5,5.2,-4); shield.rotation.set(t*.3,t*.5,0);
+
+  renderer.render(scene,camera);
+}
+window.renderAt = renderAt; window.DURATION = DURATION;
+
+if (!location.search.includes('render')) {
+  // live mode: scale the 1920x1080 stage to fit any window, letterboxed
+  const fit = ()=>{ const k=Math.min(innerWidth/1920, innerHeight/1080);
+    Object.assign(document.body.style,{transformOrigin:'0 0', transform:`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`});
+    document.documentElement.style.cssText='width:100vw;height:100vh;overflow:hidden;background:#070b18'; };
+  addEventListener('resize', fit); fit();
+  const t0 = performance.now(); const start = parseFloat(new URLSearchParams(location.search).get('t')||'0');
+  (function loop(){ renderAt(((performance.now()-t0)/1000 + start) % DURATION); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

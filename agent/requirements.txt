@@ -1,0 +1,3 @@
+anthropic[mcp]>=1.5.0
+groq>=1.7.0
+python-dotenv>=1.0

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Agent · Graftcode MCP</title>
+<meta name="description" content="An AI finance assistant that calls a Python backend directly. Graftcode Gateway exposes the backend's public static methods as MCP tools, with no hand-written API or tool wrappers.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#070b18; --card:#0d1328; --line:#232a4d; --ink:#e8ecff; --mute:#8b93b8; --teal:#2dd4bf; --violet:#a78bfa; --amber:#fbbf24; --rose:#fb7185; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; line-height:1.6; }
+  a { color:var(--teal); }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+  header.hero { padding:72px 0 40px; text-align:center; background:radial-gradient(1200px 500px at 50% -10%, rgba(167,139,250,.18), transparent 70%); }
+  .kicker { color:var(--teal); letter-spacing:.3em; text-transform:uppercase; font-size:13px; font-weight:600; }
+  h1 { font-size:clamp(40px,7vw,76px); line-height:1.05; margin:14px 0 18px; letter-spacing:-.02em; font-weight:800; }
+  .grad { background:linear-gradient(90deg,var(--teal),var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .lead { font-size:clamp(17px,2.3vw,21px); color:var(--mute); max-width:760px; margin:0 auto; }
+  .lead b { color:var(--ink); }
+  .btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:30px; }
+  .btn { padding:12px 22px; border-radius:10px; font-weight:600; text-decoration:none; border:1px solid var(--line); color:var(--ink); background:var(--card); }
+  .btn.primary { background:var(--teal); color:#04121a; border-color:var(--teal); }
+  section { padding:44px 0; }
+  h2 { font-size:clamp(26px,4vw,36px); margin:0 0 8px; letter-spacing:-.01em; }
+  .sub { color:var(--mute); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  video, .shot { width:100%; display:block; border-radius:14px; border:1px solid var(--line); background:#000; }
+  .live { position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .live iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .step { padding:22px; }
+  .step .n { width:34px; height:34px; border-radius:50%; background:var(--teal); color:#04121a; font-weight:800; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .step h3 { margin:0 0 6px; font-size:19px; }
+  .step p { margin:0; color:var(--mute); font-size:15px; }
+  pre { font-family:'JetBrains Mono',monospace; font-size:14px; line-height:1.55; padding:18px 20px; margin:0; overflow-x:auto; }
+  code { font-family:'JetBrains Mono',monospace; }
+  .kw { color:var(--violet); } .fn { color:var(--teal); } .ty { color:var(--amber); } .st { color:#86efac; } .cm { color:#6b7399; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
+  td code { color:var(--teal); font-size:14px; }
+  .flow { font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--mute); }
+  .callout { border-left:3px solid var(--teal); padding:14px 18px; margin-top:18px; color:var(--mute); }
+  .callout b { color:var(--ink); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .note { font-size:14px; color:var(--mute); margin-top:10px; }
+  footer { padding:50px 0 70px; text-align:center; color:var(--mute); }
+  .tag { color:var(--teal); font-weight:700; font-size:22px; }
+  .grid2 > *, .steps > *, .card { min-width:0; }
+  td { overflow-wrap:anywhere; }
+  @media (max-width:760px) { .steps, .grid2 { grid-template-columns:1fr; } th:nth-child(2), td:nth-child(2) { display:none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Track 1 · AI agent + backend via Graftcode</div>
+    <h1><span class="grad">Expense Agent</span></h1>
+    <p class="lead">An AI finance assistant that answers <b>"Anything suspicious in our expenses?"</b> by calling a Python backend directly. Graftcode Gateway exposes the backend's public static methods as <b>MCP tools</b>, with <b>no hand-written API or tool wrappers</b>.</p>
+    <div class="btns">
+      <a class="btn primary" href="#video">▶ Watch the demo</a>
+      <a class="btn" href="#live">3D animation (live)</a>
+      <a class="btn" href="https://github.com/anshuu-prajapati/graftcode-expense-agent">View on GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="video">
+  <h2>Demo video</h2>
+  <p class="sub">2.5 minutes, narrated. The live-run segment uses the agent's real output.</p>
+  <video controls preload="metadata" poster="poster.jpg" src="demo-video.mp4"></video>
+</section>
+
+<section id="live">
+  <h2>3D animation, rendered live in your browser</h2>
+  <p class="sub">The same Three.js scene the video was rendered from. It runs in real time, without narration. <a href="animation.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+  <div class="live"><iframe src="animation.html" title="Expense Agent 3D animation" loading="lazy"></iframe></div>
+</section>
+
+<section>
+  <h2>How Graftcode is used</h2>
+  <p class="sub">Three pieces, and no glue code between them.</p>
+  <div class="steps">
+    <div class="card step"><div class="n">1</div><h3>Plain Python backend</h3><p>One class, <code>ExpenseService</code>, with 7 public static methods. It has type hints and docstrings, and no MCP annotations, routes or schemas.</p></div>
+    <div class="card step"><div class="n">2</div><h3>Graftcode Gateway</h3><p><code>gg --modules ./expense-service/</code> publishes every public method as an MCP tool at <code>POST /mcp</code>. Type hints become input schemas, and docstrings become descriptions.</p></div>
+    <div class="card step"><div class="n">3</div><h3>Agent discovers &amp; calls</h3><p>The agent calls <code>tools/list</code> at startup, hands the tools to the LLM unchanged, and forwards each tool call back with <code>tools/call</code>.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><pre><span class="kw">class</span> <span class="ty">ExpenseService</span>:
+    <span class="fn">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">flag_anomalies</span>(z_threshold: <span class="ty">float</span> = <span class="ty">2.0</span>) -> <span class="ty">str</span>:
+        <span class="st">"""Find suspicious expenses: duplicate
+        invoice numbers and outlier amounts."""</span>
+        ...</pre></div>
+    <div class="card"><pre><span class="cm"># agent/agent.py: no per-tool code</span>
+<span class="kw">async with</span> streamable_http_client(MCP_URL) <span class="kw">as</span> (r, w):
+  <span class="kw">async with</span> ClientSession(r, w) <span class="kw">as</span> s:
+    <span class="kw">await</span> s.initialize()
+    tools = (<span class="kw">await</span> s.list_tools()).tools
+    ...
+    <span class="kw">await</span> s.call_tool(name, args)</pre></div>
+  </div>
+
+  <div class="card" style="margin-top:16px;padding:6px 4px">
+    <table>
+      <tr><th>Backend method, exposed as an MCP tool</th><th>What it does</th></tr>
+      <tr><td><code>add_expense</code>(vendor, amount, category, spent_on, note, invoice_no, currency)</td><td>Record an expense or invoice</td></tr>
+      <tr><td><code>list_expenses</code>(start_date, end_date, category, vendor, status, limit)</td><td>Filtered listing</td></tr>
+      <tr><td><code>mark_paid</code>(expense_id)</td><td>Mark an invoice as paid</td></tr>
+      <tr><td><code>delete_expense</code>(expense_id)</td><td>Delete a record</td></tr>
+      <tr><td><code>monthly_summary</code>(month)</td><td>Totals by category, top vendors, unpaid balance</td></tr>
+      <tr><td><code>flag_anomalies</code>(z_threshold)</td><td>Duplicate invoices and outlier amounts</td></tr>
+      <tr><td><code>list_categories</code>()</td><td>Allowed categories</td></tr>
+    </table>
+  </div>
+  <div class="card callout"><b>No hand-written API or tool wrappers were needed.</b> Add a new public static method and rebuild the gateway, and the agent sees a new tool the next time it starts.</div>
+</section>
+
+<section>
+  <h2>The agent working</h2>
+  <p class="sub">A real run against the Graftcode Gateway, using Groq <code>openai/gpt-oss-120b</code>. Note the three chained calls in the second prompt.</p>
+  <img class="shot" src="agent-demo.png" alt="Terminal: the agent calls flag_anomalies, then list_expenses, mark_paid and list_expenses">
+</section>
+
+<section>
+  <h2>Run it yourself</h2>
+  <p class="sub">The agent needs the gateway running locally and an LLM key, so it runs on your machine rather than on this page.</p>
+  <div class="card"><pre><span class="cm"># 1. install</span>
+git clone https://github.com/anshuu-prajapati/graftcode-expense-agent && cd graftcode-expense-agent
+pip install -r agent/requirements.txt
+
+<span class="cm"># 2. configure: GC_PROJECT_KEY, GRAFTCODE_MCP_URL=http://localhost:80/mcp, LLM_PROVIDER, LLM_MODEL, LLM_API_KEY</span>
+cp .env.example .env
+
+<span class="cm"># 3. run the backend on Graftcode Gateway (Vision UI: http://localhost/GV)</span>
+docker compose up --build
+
+<span class="cm"># 4. connect the agent</span>
+python agent/agent.py
+<span class="ty">you&gt;</span> Anything suspicious in our expenses?</pre></div>
+  <p class="note">Keys live only in <code>.env</code>, which is git-ignored. <code>.env.example</code> has empty placeholders, and no keys are in the code or the commit history.</p>
+</section>
+
+<section>
+  <h2>Tech stack</h2>
+  <div class="card" style="padding:6px 4px">
+    <table>
+      <tr><td>Backend</td><td>Python 3, SQLite</td></tr>
+      <tr><td>Backend → MCP</td><td>Graftcode Gateway, in Docker</td></tr>
+      <tr><td>Agent</td><td>Python, MCP Python SDK (Streamable HTTP)</td></tr>
+      <tr><td>LLM</td><td>Groq (<code>openai/gpt-oss-120b</code>) or Claude (<code>claude-opus-5-5</code>)</td></tr>
+      <tr><td>Video</td><td>Three.js, Playwright, ffmpeg</td></tr>
+    </table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="tag">#BuildWithGraftCode</div>
+  <p><a href="https://github.com/anshuu-prajapati/graftcode-expense-agent">github.com/anshuu-prajapati/graftcode-expense-agent</a></p>
+</footer>
+</body>
+</html>
